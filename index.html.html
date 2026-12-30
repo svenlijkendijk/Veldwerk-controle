@@ -1,0 +1,3235 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="carbon">
+  <title>MeetBV — Digitaal Veldwerkregistratiesysteem</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --primary-hover: #0353e9;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --tertiary-container: #defbe6;
+      --on-tertiary-container: #0e6027;
+      --error: #da1e28;
+      --error-container: #fff1f1;
+      --on-error-container: #750e13;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Semantic additions */
+      --positive: #198038;
+      --warning: #994d00;
+      --warning-container: #fff4e5;
+      --on-warning-container: #5c2e00;
+      --focus: #0f62fe;
+      --overlay-backdrop: rgb(22 22 22 / 0.72);
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+      --headline-size: clamp(1.1875rem, 1.05rem + 0.45vw, 1.375rem);
+      --subhead-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.14);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+      --alert-bar: 3px solid var(--error);
+      --warn-bar: 3px solid var(--warning);
+      --ok-bar: 3px solid var(--tertiary);
+      --info-bar: 3px solid var(--primary);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Layout shell */
+    .app-header {
+      background: var(--background);
+      border-bottom: var(--rule);
+    }
+    .app-header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: var(--space-md) var(--space-lg) 0 var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .brand-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .brand-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+    }
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 300;
+      line-height: 1.15;
+      color: var(--on-surface);
+    }
+    .brand-title strong {
+      font-weight: 600;
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Carbon Tabs */
+    .mode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      border-bottom: var(--rule);
+      margin-bottom: -1px;
+    }
+    .tab-btn {
+      appearance: none;
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-sm) var(--space-xs) calc(var(--space-sm) + 2px);
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: var(--body-size);
+      font-weight: 400;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .tab-btn:hover {
+      color: var(--on-surface);
+    }
+    .tab-btn.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+    .tab-count {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded-full);
+    }
+    .tab-btn.is-active .tab-count {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Main page container */
+    .page-main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .page-main * { min-width: 0; }
+
+    /* Prototype notice panel */
+    .proto-strip {
+      background: var(--surface-container);
+      border-left: var(--info-bar);
+      padding: var(--space-md);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: start;
+    }
+    .proto-strip.is-hidden { display: none; }
+    .proto-strip-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .proto-col-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface);
+      font-weight: 600;
+      margin: 0 0 var(--space-xs) 0;
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .proto-text {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+    }
+
+    /* Typography helpers */
+    .label-mono {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+    .section-head {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .section-title {
+      margin: 0;
+      font-size: var(--headline-size);
+      font-weight: 600;
+      color: var(--on-surface);
+      line-height: 1.25;
+    }
+    .section-sub {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Carbon Layers */
+    .layer {
+      background: var(--surface-container);
+      padding: var(--space-md);
+    }
+    .layer-high {
+      background: var(--surface-container-high);
+      padding: var(--space-md);
+    }
+
+    /* Buttons (Carbon square corners, 48px primary/field height) */
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: 0;
+      min-height: 48px;
+      padding: var(--space-sm) var(--space-lg);
+      font-size: var(--body-size);
+      font-weight: 400;
+      line-height: 1.25;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: var(--space-sm);
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn--compact {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: 0.875rem;
+    }
+    .btn--primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn--primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+    .btn--secondary {
+      background: transparent;
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn--secondary:hover:not(:disabled) {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn--ghost {
+      background: transparent;
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn--ghost:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+    .btn--danger-ghost {
+      background: transparent;
+      color: var(--error);
+      border-color: transparent;
+    }
+    .btn--danger-ghost:hover:not(:disabled) {
+      background: var(--error-container);
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .btn-block {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    /* Form Controls */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .field-required {
+      font-family: var(--font-label);
+      color: var(--on-surface-variant);
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--background);
+      color: var(--on-surface);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: 0;
+      padding: var(--space-sm) var(--space-md);
+      font-size: var(--body-size);
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .layer .input, .layer .select, .layer .textarea {
+      background: var(--background);
+    }
+    .input, .select {
+      min-height: 44px;
+    }
+    .select {
+      padding-right: var(--space-xl);
+    }
+    .textarea {
+      min-height: 84px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: 2px solid var(--focus);
+      outline-offset: -2px;
+    }
+    .input.is-error, .textarea.is-error {
+      border-bottom: 2px solid var(--error);
+    }
+    .field-error-msg {
+      font-size: var(--label-size);
+      color: var(--error);
+      font-weight: 500;
+      display: none;
+    }
+    .field-error-msg.is-visible {
+      display: block;
+    }
+
+    /* Quick-pick chips */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-xs);
+    }
+    .chip-btn {
+      appearance: none;
+      background: var(--background);
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+      border-radius: 0;
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.8125rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .chip-btn:hover {
+      background: var(--surface-container-high);
+      border-color: var(--outline);
+    }
+    .chip-btn.is-selected {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Tags */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 500;
+      white-space: nowrap;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .tag--mono {
+      font-family: var(--font-label);
+    }
+    .tag--ok {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+    .tag--alert {
+      background: var(--error-container);
+      color: var(--on-error-container);
+    }
+    .tag--warn {
+      background: var(--warning-container);
+      color: var(--on-warning-container);
+    }
+    .tag--neutral {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    /* FIELD VIEW LAYOUT (Mobile-first form + Today's side summary) */
+    .field-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .field-form-shell {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .field-card {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .field-card--highlight {
+      border-left: var(--warn-bar);
+    }
+    .step-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+    }
+    .step-title {
+      margin: 0;
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Equipment big toggle grid */
+    .equip-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .equip-btn {
+      appearance: none;
+      background: var(--background);
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+      min-height: 52px;
+      padding: var(--space-sm) var(--space-md);
+      font-size: var(--body-size);
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .equip-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .equip-btn.is-selected {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: 2px solid var(--primary);
+      font-weight: 600;
+    }
+
+    /* Checklist Question Cards (large thumb targets) */
+    .checklist-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .q-item {
+      background: var(--background);
+      padding: var(--space-md);
+      border-left: 3px solid var(--outline-variant);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .q-item.is-yes { border-left-color: var(--tertiary); }
+    .q-item.is-no { border-left-color: var(--error); }
+    .q-item.is-nvt { border-left-color: var(--outline); }
+    .q-item.is-missing { border-left-color: var(--error); background: var(--error-container); }
+
+    .q-top {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+    .q-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      min-width: 22px;
+      padding-top: 2px;
+    }
+    .q-text {
+      margin: 0;
+      font-weight: 500;
+      color: var(--on-surface);
+      line-height: 1.4;
+    }
+    .q-hint {
+      margin: var(--space-xs) 0 0 0;
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+    .q-options {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .q-opt-btn {
+      appearance: none;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+      min-height: 48px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: var(--body-size);
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .q-opt-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .q-opt-btn.is-active-yes {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      border: 2px solid var(--tertiary);
+      font-weight: 600;
+    }
+    .q-opt-btn.is-active-no {
+      background: var(--error-container);
+      color: var(--on-error-container);
+      border: 2px solid var(--error);
+      font-weight: 600;
+    }
+    .q-opt-btn.is-active-nvt {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      border: 2px solid var(--on-surface);
+      font-weight: 600;
+    }
+
+    .q-no-note {
+      margin-top: var(--space-xs);
+      padding-top: var(--space-sm);
+      border-top: var(--rule);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    /* Bijzonderheden Cards */
+    .bijz-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .bijz-card {
+      background: var(--background);
+      border-left: var(--warn-bar);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .bijz-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-xs);
+    }
+    .bijz-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--warning);
+    }
+
+    /* Photo upload area & thumbnails */
+    .photo-upload-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .file-input-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .photo-label-btn {
+      appearance: none;
+      background: var(--primary);
+      color: var(--on-primary);
+      min-height: 48px;
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .photo-label-btn:hover {
+      background: var(--primary-hover);
+    }
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+      gap: var(--space-sm);
+    }
+    .photo-thumb-card {
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      display: flex;
+      flex-direction: column;
+    }
+    .photo-thumb-media {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: var(--surface-container-high);
+      overflow: hidden;
+      cursor: pointer;
+      border: 0;
+      padding: 0;
+      display: block;
+    }
+    .photo-thumb-media img,
+    .photo-thumb-media svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-thumb-meta {
+      padding: var(--space-xs) var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .photo-coupling {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      color: var(--primary);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .photo-name-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .photo-filename {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .icon-btn {
+      appearance: none;
+      background: transparent;
+      border: 0;
+      min-width: 32px;
+      min-height: 32px;
+      padding: var(--space-xs);
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    /* Inline status & notifications */
+    .status-banner {
+      padding: var(--space-md);
+      background: var(--surface-container);
+      border-left: var(--ok-bar);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .status-banner--error {
+      background: var(--error-container);
+      border-left-color: var(--error);
+    }
+    .status-banner--warn {
+      background: var(--warning-container);
+      border-left-color: var(--warning);
+    }
+    .autosave-line {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    /* Side column on Field view: Today's registered jobs */
+    .today-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .today-list {
+      display: flex;
+      flex-direction: column;
+    }
+    .today-item {
+      padding: var(--space-md) 0;
+      border-top: var(--rule);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .today-item:first-child {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    /* OFFICE VIEW (Kantooromgeving voor tekenaars) */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .kpi-tile.is-lead {
+      border-bottom: var(--indicator);
+    }
+    .kpi-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: 2rem;
+      line-height: 1.1;
+      color: var(--on-surface);
+    }
+    .kpi-sub {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    .filter-bar {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      grid-template-columns: minmax(200px, 1.4fr) minmax(140px, 1fr) minmax(150px, 1fr) minmax(160px, 1fr) auto;
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .office-workspace {
+      display: grid;
+      grid-template-columns: minmax(300px, 400px) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .record-list {
+      background: var(--surface-container);
+      display: flex;
+      flex-direction: column;
+    }
+    .record-row {
+      appearance: none;
+      width: 100%;
+      background: transparent;
+      border: 0;
+      border-top: var(--rule);
+      border-left: 3px solid transparent;
+      padding: var(--space-md);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .record-row:first-child { border-top: 0; }
+    .record-row:hover {
+      background: var(--surface-container-high);
+    }
+    .record-row.has-attention {
+      border-left-color: var(--warning);
+    }
+    .record-row.has-error {
+      border-left-color: var(--error);
+    }
+    .record-row.is-selected {
+      background: var(--primary-container);
+      border-left: 4px solid var(--primary);
+    }
+    .record-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .record-proj {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+    .record-date {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .record-loc {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+    .record-meta {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .record-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-xs);
+    }
+
+    /* Office Detail Panel */
+    .detail-panel {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .detail-header {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+    .detail-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: var(--space-md);
+      background: var(--background);
+      padding: var(--space-md);
+    }
+    .meta-cell-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+    .meta-cell-val {
+      font-weight: 500;
+      color: var(--on-surface);
+      margin-top: 2px;
+    }
+
+    .attention-box {
+      background: var(--background);
+      border-left: var(--warn-bar);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .attention-box--error {
+      border-left-color: var(--error);
+    }
+    .office-bijz-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-left: var(--warn-bar);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(180px, 240px);
+      gap: var(--space-md);
+      align-items: start;
+    }
+    .office-bijz-card.no-photos {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Carbon Table for Checklist in Office view */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--background);
+    }
+    .data-table th {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+    }
+    .data-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-top: var(--rule);
+      vertical-align: top;
+      font-size: 0.9375rem;
+    }
+    .data-table tr:nth-child(even) td {
+      background: var(--surface-container-low);
+    }
+
+    /* Lightbox modal for inspecting photos */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: var(--overlay-backdrop);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-lg);
+    }
+    .lightbox.is-open {
+      display: flex;
+    }
+    .lightbox-dialog {
+      background: var(--background);
+      max-width: 920px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-2);
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(240px, 1fr);
+    }
+    .lightbox-media {
+      background: var(--surface-container-high);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 300px;
+      padding: var(--space-md);
+    }
+    .lightbox-media img,
+    .lightbox-media svg {
+      max-width: 100%;
+      max-height: 70vh;
+      object-fit: contain;
+      display: block;
+    }
+    .lightbox-info {
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      border-left: var(--rule);
+    }
+
+    .empty-state {
+      background: var(--surface-container);
+      padding: var(--space-xl);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+
+    .is-hidden { display: none !important; }
+
+    /* Responsive adjustments */
+    @media (max-width: 980px) {
+      .field-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .filter-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .office-workspace {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .office-bijz-card {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .lightbox-dialog {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .lightbox-info {
+        border-left: 0;
+        border-top: var(--rule);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-header-inner {
+        padding: var(--space-md) var(--space-md) 0 var(--space-md);
+      }
+      .page-main {
+        padding: var(--space-md);
+      }
+      .field-card {
+        padding: var(--space-md);
+      }
+      .form-grid-2,
+      .equip-grid,
+      .kpi-grid,
+      .filter-bar {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .q-options {
+        gap: var(--space-sm);
+      }
+      .proto-strip {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="app-header-inner">
+      <div class="brand-row">
+        <div class="brand-block">
+          <span class="brand-kicker">MeetBV · Landmeetkunde &amp; GWW</span>
+          <h1 class="brand-title"><strong>MeetBV</strong> Veldwerkregistratie</h1>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn btn--ghost btn--compact" id="toggle-proto-btn" onclick="toggleProtoInfo()">
+            <i data-lucide="info" width="16" height="16" aria-hidden="true"></i>
+            <span>Prototype &amp; werking</span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" aria-label="Omgevingskeuze">
+        <button type="button" class="tab-btn is-active" id="tab-field" onclick="switchMode('field')">
+          <i data-lucide="smartphone" width="18" height="18" aria-hidden="true"></i>
+          <span>Veldwerk invoer (Landmeter)</span>
+          <span class="tab-count" id="today-count-badge">0 vandaag</span>
+        </button>
+        <button type="button" class="tab-btn" id="tab-office" onclick="switchMode('office')">
+          <i data-lucide="monitor" width="18" height="18" aria-hidden="true"></i>
+          <span>Kantooromgeving (Tekenaar)</span>
+          <span class="tab-count" id="office-count-badge">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-main">
+
+    <!-- Transparantie-banner: wat werkt echt vs. wat is demonstratie -->
+    <section class="proto-strip" id="proto-strip" aria-label="Toelichting werking prototype">
+      <div class="proto-strip-grid">
+        <div>
+          <h2 class="proto-col-title">
+            <i data-lucide="check-circle-2" width="14" height="14" aria-hidden="true"></i>
+            <span>Daadwerkelijk werkend in dit prototype</span>
+          </h2>
+          <p class="proto-text">
+            Alle formulierstappen uit <em>Veldwerk controle</em>, meerdere klussen per dag registreren, meerdere bijzonderheden per klus toevoegen, directe koppeling met projectnummer, automatisch concept-herstel tijdens invullen, en directe weergave, filtering, inspectie en CSV-export in de Kantooromgeving.
+          </p>
+        </div>
+        <div>
+          <h2 class="proto-col-title">
+            <i data-lucide="alert-circle" width="14" height="14" aria-hidden="true"></i>
+            <span>Alleen als demonstratie vormgegeven</span>
+          </h2>
+          <p class="proto-text">
+            Echte centrale server-synchronisatie tussen losse telefoons en kantoor-pc’s (beide weergaven draaien hier in dezelfde sessie) en permanente serveropslag van binaire fotobestanden. Gekozen telefoonfoto’s worden lokaal in het geheugen van deze sessie getoond; bestandsnaam en koppeling worden wel bewaard.
+          </p>
+        </div>
+      </div>
+      <button type="button" class="btn btn--ghost btn--compact" onclick="toggleProtoInfo()" aria-label="Sluit toelichting">
+        <span>Verbergen</span>
+      </button>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: MOBIELE INVULOMGEVING VOOR LANDMETERS             -->
+    <!-- ========================================================= -->
+    <section id="view-field" aria-label="Mobiele veldwerkregistratie voor landmeters">
+      <div class="field-layout">
+        <div class="field-form-shell">
+
+          <!-- Inline submission feedback banner (shown after submit or error) -->
+          <div id="field-feedback" class="status-banner is-hidden" role="status" aria-live="polite"></div>
+
+          <form id="veldcontrole-form" onsubmit="handleFormSubmit(event)" novalidate>
+
+            <!-- Stap 1: Project- en klusgegevens -->
+            <div class="field-card">
+              <div class="step-header">
+                <div>
+                  <span class="label-mono">Stap 1 van 4 · Klusgegevens</span>
+                  <h2 class="step-title">Project &amp; meetlocatie</h2>
+                </div>
+                <span class="autosave-line" id="autosave-status">
+                  <i data-lucide="save" width="14" height="14" aria-hidden="true"></i>
+                  <span>Concept bewaard</span>
+                </span>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="field-group">
+                  <label class="field-label" for="input-projectnummer">
+                    <span>Projectnummer</span>
+                    <span class="field-required">Verplicht</span>
+                  </label>
+                  <input class="input" type="text" id="input-projectnummer" placeholder="Bijv. MBV-2026-115" autocomplete="off" oninput="onFieldDraftChange()">
+                  <span class="field-error-msg" id="err-projectnummer">Vul een projectnummer in zodat kantoor de klus kan koppelen.</span>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="input-datum">
+                    <span>Datum</span>
+                    <span class="field-required">Verplicht</span>
+                  </label>
+                  <input class="input" type="date" id="input-datum" onchange="onFieldDraftChange()">
+                  <span class="field-error-msg" id="err-datum">Kies de meetdatum.</span>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="input-landmeter">
+                  <span>Landmeter</span>
+                  <span class="field-required">Verplicht</span>
+                </label>
+                <input class="input" type="text" id="input-landmeter" placeholder="Naam landmeter" autocomplete="name" oninput="onFieldDraftChange()">
+                <div class="chip-row" aria-label="Snelkeuze landmeter">
+                  <button type="button" class="chip-btn" onclick="quickSetLandmeter(0)">K. Jansen (demo)</button>
+                  <button type="button" class="chip-btn" onclick="quickSetLandmeter(1)">R. Vermeer (demo)</button>
+                  <button type="button" class="chip-btn" onclick="quickSetLandmeter(2)">T. de Groot (demo)</button>
+                </div>
+                <span class="field-error-msg" id="err-landmeter">Vul je naam in (blijft bewaard voor de volgende klus vandaag).</span>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="input-locatie">
+                  <span>Locatie / projectonderdeel</span>
+                  <span class="field-required">Verplicht</span>
+                </label>
+                <input class="input" type="text" id="input-locatie" placeholder="Bijv. Watergang WG-04, Polder West" oninput="onFieldDraftChange()">
+                <div class="chip-row" aria-label="Snelkeuze type klus">
+                  <button type="button" class="chip-btn" onclick="quickSetMeettype('Situatiemeting')">Situatiemeting</button>
+                  <button type="button" class="chip-btn" onclick="quickSetMeettype('Dwarsprofiel &amp; slib')">Dwarsprofiel &amp; slib</button>
+                  <button type="button" class="chip-btn" onclick="quickSetMeettype('Multibeam peiling')">Multibeam peiling</button>
+                </div>
+                <span class="field-error-msg" id="err-locatie">Vul de locatie of het werkvak in.</span>
+              </div>
+
+              <div class="field-group">
+                <span class="field-label">
+                  <span>Gebruikte meetapparatuur</span>
+                  <span class="field-required">Meerdere keuzes mogelijk</span>
+                </span>
+                <div class="equip-grid" role="group" aria-label="Meetapparatuur">
+                  <button type="button" class="equip-btn" id="equip-GPS" onclick="toggleEquipment('GPS')">
+                    <span>GPS</span>
+                    <i data-lucide="check" width="18" height="18" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" class="equip-btn" id="equip-Totalstation" onclick="toggleEquipment('Totalstation')">
+                    <span>Totalstation</span>
+                    <i data-lucide="check" width="18" height="18" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" class="equip-btn" id="equip-Waterpas" onclick="toggleEquipment('Waterpas')">
+                    <span>Waterpas</span>
+                    <i data-lucide="check" width="18" height="18" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" class="equip-btn" id="equip-Anders" onclick="toggleEquipment('Anders')">
+                    <span>Anders / Overig</span>
+                    <i data-lucide="check" width="18" height="18" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <div id="equip-other-wrap" class="field-group is-hidden" style="margin-top: var(--space-xs);">
+                  <label class="field-label" for="input-equip-other">Specificeer overige apparatuur (bijv. Multibeam, Slibstok)</label>
+                  <input class="input" type="text" id="input-equip-other" placeholder="Bijv. Multibeam + barcheck" oninput="onFieldDraftChange()">
+                </div>
+                <span class="field-error-msg" id="err-equip">Selecteer minimaal één stuk meetapparatuur.</span>
+              </div>
+            </div>
+
+            <!-- Stap 2: Veldcontrole vragenlijst (exact uit Veldwerk controle.docx) -->
+            <div class="field-card" style="margin-top: var(--space-lg);">
+              <div class="step-header">
+                <div>
+                  <span class="label-mono">Stap 2 van 4 · Eindcontrole locatie</span>
+                  <h2 class="step-title">Veldcontrole (6 punten)</h2>
+                </div>
+                <span class="tag tag--neutral tag--mono" id="checklist-progress-tag">0 / 6 ingevuld</span>
+              </div>
+              <p class="section-sub">
+                Loop deze punten na voordat je van de projectlocatie vertrekt. Bij <strong>Nee</strong> geef je direct een korte toelichting voor de tekenaar.
+              </p>
+
+              <div class="checklist-stack" id="checklist-container"></div>
+              <span class="field-error-msg" id="err-checklist">Beantwoord alle 6 controlepunten (Ja, Nee of N.V.T.) voordat je opslaat.</span>
+            </div>
+
+            <!-- Stap 3: Registratie van bijzonderheden & foto's -->
+            <div class="field-card field-card--highlight" id="bijzonderheden-card" style="margin-top: var(--space-lg);">
+              <div class="step-header">
+                <div>
+                  <span class="label-mono">Stap 3 van 4 · Belangrijk voor tekenaar</span>
+                  <h2 class="step-title">Bijzonderheden &amp; foto’s</h2>
+                </div>
+                <span class="tag tag--warn tag--mono" id="bijz-count-tag">0 toegevoegd</span>
+              </div>
+              <p class="section-sub">
+                Registreer afwijkende situaties, objecten zonder code in het veldboek of overlappende punten. Iedere foto wordt automatisch gekoppeld aan het projectnummer en de juiste bijzonderheid.
+              </p>
+
+              <div class="bijz-list" id="bijzonderheden-list"></div>
+
+              <button type="button" class="btn btn--secondary btn-block" onclick="addBijzonderheid()">
+                <span>+ Bijzonderheid toevoegen</span>
+                <i data-lucide="plus" width="18" height="18" aria-hidden="true"></i>
+              </button>
+            </div>
+
+            <!-- Stap 4: Opmerkingen & Verzenden -->
+            <div class="field-card" style="margin-top: var(--space-lg);">
+              <div class="step-header">
+                <div>
+                  <span class="label-mono">Stap 4 van 4 · Afronden &amp; overdracht</span>
+                  <h2 class="step-title">Opmerkingen &amp; opslaan</h2>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="input-opmerkingen">Algemene opmerkingen voor kantoor / tekenaar (optioneel)</label>
+                <textarea class="textarea" id="input-opmerkingen" placeholder="Bijv. GPS-afscherming onder bomen, barcheck uitgevoerd, kabelupload volgt op kantoor…" oninput="onFieldDraftChange()"></textarea>
+                <div class="chip-row" aria-label="Snelkeuze opmerking">
+                  <button type="button" class="chip-btn" onclick="appendOpmerking('Barcheck en waterspiegelmeting uitgevoerd.')">+ Barcheck OK</button>
+                  <button type="button" class="chip-btn" onclick="appendOpmerking('Insteken links/rechts apart gecontroleerd.')">+ Insteken OK</button>
+                  <button type="button" class="chip-btn" onclick="appendOpmerking('Extra overzichtsfoto’s toegevoegd.')">+ Extra foto’s</button>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn--primary btn-block" id="submit-field-btn">
+                <span>Veldcontrole opslaan &amp; doorsturen naar kantoor</span>
+                <i data-lucide="send" width="18" height="18" aria-hidden="true"></i>
+              </button>
+            </div>
+
+          </form>
+        </div>
+
+        <!-- Rechter kolom (of onderaan op mobiel): Vandaag geregistreerde klussen -->
+        <aside class="today-sidebar" aria-label="Vandaag geregistreerde klussen">
+          <div class="layer">
+            <div class="section-head">
+              <div>
+                <span class="label-mono">Overzicht vandaag</span>
+                <h2 class="step-title">Geregistreerde klussen</h2>
+              </div>
+              <span class="tag tag--mono" id="today-date-label"></span>
+            </div>
+            <p class="section-sub" style="margin-bottom: var(--space-md);">
+              Meerdere klussen op één dag worden ieder als afzonderlijke registratie opgeslagen. Je naam en datum blijven na opslaan ingevuld voor de volgende klus.
+            </p>
+            <div id="today-jobs-list" class="today-list"></div>
+          </div>
+
+          <div class="layer">
+            <span class="label-mono">Overdracht naar kantoor</span>
+            <h3 class="step-title" style="margin: var(--space-xs) 0;">Waarom vastleggen in het veld?</h3>
+            <p class="section-sub">
+              Uit het MeetBV-procesonderzoek blijkt dat mondelinge overdracht via de projectleider vaak tot ontbrekende context leidt bij de verwerking in InfraCAD, AutoCAD of QGIS. Door afwijkingen, meetcodes en foto’s direct per klus te registreren voorkom je extra uitzoekwerk en herhalingsritten.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: KANTOOROMGEVING VOOR TEKENAARS                    -->
+    <!-- ========================================================= -->
+    <section id="view-office" class="is-hidden" aria-label="Kantooromgeving voor tekenaars">
+
+      <!-- KPI Overzicht -->
+      <div class="kpi-grid" id="office-kpis">
+        <div class="kpi-tile is-lead">
+          <span class="label-mono">Ingediende controles</span>
+          <span class="kpi-value" id="kpi-total">0</span>
+          <span class="kpi-sub" id="kpi-today-sub">0 vandaag geregistreerd</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="label-mono">Met bijzonderheden</span>
+          <span class="kpi-value" id="kpi-bijz">0</span>
+          <span class="kpi-sub">Klussen met afwijking / extra toelichting</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="label-mono">Controlepunten op Nee</span>
+          <span class="kpi-value" id="kpi-nee">0</span>
+          <span class="kpi-sub">Extra aandacht bij verwerking</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="label-mono">Gekoppelde foto’s</span>
+          <span class="kpi-value" id="kpi-photos">0</span>
+          <span class="kpi-sub">Direct per project &amp; punt oproepbaar</span>
+        </div>
+      </div>
+
+      <!-- Zoek- en filterbalk -->
+      <div class="filter-bar" role="search" aria-label="Zoek en filter veldcontroles" style="margin-top: var(--space-lg);">
+        <div class="field-group">
+          <label class="field-label" for="filter-search">Zoek op projectnummer, locatie of code</label>
+          <input class="input" type="search" id="filter-search" placeholder="Bijv. MBV-2026-104 of VKB" oninput="applyOfficeFilters()">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="filter-date">Datum</label>
+          <input class="input" type="date" id="filter-date" onchange="applyOfficeFilters()">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="filter-landmeter">Landmeter</label>
+          <select class="select" id="filter-landmeter" onchange="applyOfficeFilters()">
+            <option value="">Alle landmeters</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="filter-attention">Aandachtspunt</label>
+          <select class="select" id="filter-attention" onchange="applyOfficeFilters()">
+            <option value="all">Alle registraties</option>
+            <option value="attention">Alleen met bijzonderheid of Nee</option>
+            <option value="clean">Volledig OK (zonder afwijking)</option>
+          </select>
+        </div>
+        <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
+          <button type="button" class="btn btn--ghost btn--compact" onclick="clearOfficeFilters()">Wis filters</button>
+          <button type="button" class="btn btn--secondary btn--compact" onclick="exportOfficeCsv()">
+            <i data-lucide="download" width="16" height="16" aria-hidden="true"></i>
+            <span>CSV</span>
+          </button>
+          <button type="button" class="btn btn--ghost btn--compact" id="reset-demo-btn" onclick="resetDemoState(this)">
+            <span>Herstel demo</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Master-Detail Werkruimte -->
+      <div class="office-workspace" style="margin-top: var(--space-lg);">
+        <div>
+          <div class="section-head">
+            <h2 class="step-title">Ingediende veldcontroles</h2>
+            <span class="label-mono" id="office-result-count">0 resultaten</span>
+          </div>
+          <div class="record-list" id="office-record-list" role="listbox" aria-label="Lijst met veldcontroles"></div>
+        </div>
+
+        <div id="office-detail-container" aria-live="polite"></div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Foto Lightbox Modal -->
+  <div class="lightbox" id="photo-lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-title" onclick="handleLightboxBackdropClick(event)">
+    <div class="lightbox-dialog">
+      <div class="lightbox-media" id="lightbox-media"></div>
+      <div class="lightbox-info">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-sm);">
+          <div>
+            <span class="label-mono" id="lightbox-coupling">Projectkoppeling</span>
+            <h2 class="step-title" id="lightbox-title" style="margin-top: 2px;">Fotodetail</h2>
+          </div>
+          <button type="button" class="btn btn--ghost btn--compact" onclick="closeLightbox()">Sluiten</button>
+        </div>
+        <div id="lightbox-details" style="display: flex; flex-direction: column; gap: var(--space-sm);"></div>
+      </div>
+    </div>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // CONSTANTS & DOMAIN DATA (MeetBV — Veldwerk controle & Onderzoeksrapport)
+    // =========================================================================
+    const CHECKLIST_QUESTIONS = [
+      {
+        id: 'q1',
+        text: `Zijn alle benodigde objecten ingemeten?`,
+        hint: `Controleer op het veldboek of alle punten, lijnen en vlakken volledig zijn.`
+      },
+      {
+        id: 'q2',
+        text: `Zijn de juiste meetcodes gebruikt en gecontroleerd?`,
+        hint: `Bijv. juiste volgorde insteken/waterspiegel/slib of objectcodes voor InfraCAD.`
+      },
+      {
+        id: 'q3',
+        text: `Zijn er genoeg controlepunten gemeten?`,
+        hint: `Inclusief eventuele grondslagpunten, waterspiegelmeting of barchecks.`
+      },
+      {
+        id: 'q4',
+        text: `Zijn er genoeg overzichtsfoto’s gemaakt?`,
+        hint: `Zodat de tekenaar op kantoor de situatie en materialen kan herleiden.`
+      },
+      {
+        id: 'q5',
+        text: `Was er een bijzondere situatie of object?`,
+        hint: `Bijvoorbeeld een object dat geen bestaande code heeft in het veldboek.`
+      },
+      {
+        id: 'q6',
+        text: `Zijn er duidelijke foto’s gemaakt van de bijzondere situatie of object?`,
+        hint: `Koppel deze hieronder in Stap 3 direct aan de juiste bijzonderheid.`
+      }
+    ];
+
+    const DEMO_PHOTO_TEMPLATES = {
+      'bord-paal': {
+        label: `Verkeersbord + lantaarnpaal (2 punten op 1 plek)`,
+        filename: `detail_bord_lichtmast.svg`,
+        caption: `Overlappende XY-coördinaten in situatiemeting (punt 412 & 413)`
+      },
+      'duiker-onbekend': {
+        label: `Duikerrooster zonder standaard veldboekcode`,
+        filename: `detail_duiker_ovg.svg`,
+        caption: `Afwijkend kunstwerk geregistreerd onder tijdelijke code OVG-OBJ`
+      },
+      'sloot-slib': {
+        label: `Dwarsprofiel watergang: insteek & sliblaag`,
+        filename: `profiel_wg14_slib.svg`,
+        caption: `Steile rechter oever en sliblaag (boven-/onderkant apart gemeten)`
+      }
+    };
+
+    function getTodayIso() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getOffsetDateIso(daysAgo) {
+      const dt = new Date();
+      dt.setDate(dt.getDate() - daysAgo);
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const d = String(dt.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function buildInitialDemoRecords() {
+      const today = getTodayIso();
+      const yesterday = getOffsetDateIso(1);
+      const twoDaysAgo = getOffsetDateIso(2);
+
+      return [
+        {
+          id: `REG-DEMO-1`,
+          isDemo: true,
+          projectnummer: `MBV-2026-104`,
+          datum: today,
+          tijd: `11:42`,
+          landmeter: `K. Jansen (demo)`,
+          locatie: `N210 Berm & Fietspad, Lekkerkerk (Situatiemeting)`,
+          apparatuur: [`GPS`, `Totalstation`],
+          apparatuurOverig: ``,
+          checklist: {
+            q1: { answer: `Ja`, note: `` },
+            q2: { answer: `Nee`, note: `Duikerrooster zonder standaardcode in veldboek; tijdelijk als OVG-OBJ gecodeerd.` },
+            q3: { answer: `Ja`, note: `` },
+            q4: { answer: `Ja`, note: `` },
+            q5: { answer: `Ja`, note: `` },
+            q6: { answer: `Ja`, note: `` }
+          },
+          bijzonderheden: [
+            {
+              id: `B-104-1`,
+              omschrijving: `Verkeersbord B01 en metalen lichtmast staan strak naast elkaar (2 punten op bijna dezelfde locatie).`,
+              meetcode: `VKB / LP`,
+              toelichting: `Punt 412 = metalen lichtmast, punt 413 = verkeersbord B01 (voorrangsweg). Zie detailfoto zodat beide symbolen juist in InfraCAD worden geplaatst.`,
+              photos: [
+                {
+                  id: `PH-104-1`,
+                  projectnummer: `MBV-2026-104`,
+                  bijzonderheidId: `B-104-1`,
+                  name: `detail_bord_lichtmast.svg`,
+                  sizeLabel: `Demo-veldschets`,
+                  timestamp: `${today} 11:25`,
+                  sourceType: `demo-svg`,
+                  demoKey: `bord-paal`
+                }
+              ]
+            },
+            {
+              id: `B-104-2`,
+              omschrijving: `Betonnen duikerrooster met afwijkende afsluiter langs fietspad; ontbreekt in standaard codelijst.`,
+              meetcode: `OVG-OBJ`,
+              toelichting: `Opgenomen met tijdelijke code OVG-OBJ. Graag handmatig omzetten naar kunstwerk/duiker in AutoCAD aan de hand van de foto.`,
+              photos: [
+                {
+                  id: `PH-104-2`,
+                  projectnummer: `MBV-2026-104`,
+                  bijzonderheidId: `B-104-2`,
+                  name: `detail_duiker_ovg.svg`,
+                  sizeLabel: `Demo-veldschets`,
+                  timestamp: `${today} 11:34`,
+                  sourceType: `demo-svg`,
+                  demoKey: `duiker-onbekend`
+                }
+              ]
+            }
+          ],
+          opmerkingen: `Hoge begroeiing aan oostzijde; laatste 3 punten met totalstation ingemeten i.v.m. beperkte GPS-ontvangst.`,
+          officeStatus: `Nieuw`
+        },
+        {
+          id: `REG-DEMO-2`,
+          isDemo: true,
+          projectnummer: `MBV-2026-108`,
+          datum: yesterday,
+          tijd: `15:18`,
+          landmeter: `R. Vermeer (demo)`,
+          locatie: `Poldervaart Noord, Watergang WG-14 (Dwarsprofiel & slib)`,
+          apparatuur: [`GPS`, `Waterpas`],
+          apparatuurOverig: ``,
+          checklist: {
+            q1: { answer: `Ja`, note: `` },
+            q2: { answer: `Ja`, note: `` },
+            q3: { answer: `Ja`, note: `` },
+            q4: { answer: `Ja`, note: `` },
+            q5: { answer: `Ja`, note: `` },
+            q6: { answer: `Ja`, note: `` }
+          },
+          bijzonderheden: [
+            {
+              id: `B-108-1`,
+              omschrijving: `Profiel 08: steile beschoeiing waardoor rechter insteek en waterspiegel vlak boven elkaar liggen, plus dikke sliblaag.`,
+              meetcode: `INST-R / WSP / SLIB-BK`,
+              toelichting: `Bij controle in QGIS/AutoCAD opletten op puntvolgorde bij profiel 08: rechter insteek staat direct naast de beschoeiingslijn. Boven- en onderkant slib zijn apart gecodeerd.`,
+              photos: [
+                {
+                  id: `PH-108-1`,
+                  projectnummer: `MBV-2026-108`,
+                  bijzonderheidId: `B-108-1`,
+                  name: `profiel_wg14_slib.svg`,
+                  sizeLabel: `Demo-veldschets`,
+                  timestamp: `${yesterday} 14:55`,
+                  sourceType: `demo-svg`,
+                  demoKey: `sloot-slib`
+                }
+              ]
+            }
+          ],
+          opmerkingen: `Slibdikte om de 25 meter geprikt volgens eisen opdrachtgever.`,
+          officeStatus: `In verwerking`
+        },
+        {
+          id: `REG-DEMO-3`,
+          isDemo: true,
+          projectnummer: `MBV-2026-112`,
+          datum: twoDaysAgo,
+          tijd: `16:05`,
+          landmeter: `T. de Groot (demo)`,
+          locatie: `Binnenhaven Kadevak 3 (Multibeam peiling)`,
+          apparatuur: [`GPS`, `Anders`],
+          apparatuurOverig: `Multibeam + barcheck`,
+          checklist: {
+            q1: { answer: `Ja`, note: `` },
+            q2: { answer: `Ja`, note: `` },
+            q3: { answer: `Ja`, note: `` },
+            q4: { answer: `Ja`, note: `` },
+            q5: { answer: `Nee`, note: `` },
+            q6: { answer: `N.V.T.`, note: `` }
+          },
+          bijzonderheden: [],
+          opmerkingen: `Waterspiegelmeting en twee onafhankelijke GPS-barchecks uitgevoerd ter validatie van de multibeamdiepte. Geen afwijkingen aangetroffen.`,
+          officeStatus: `Verwerkt`
+        }
+      ];
+    }
+
+    function createEmptyDraft() {
+      return {
+        projectnummer: ``,
+        datum: getTodayIso(),
+        landmeter: ``,
+        locatie: ``,
+        apparatuur: [`GPS`],
+        apparatuurOverig: ``,
+        checklist: {
+          q1: { answer: ``, note: `` },
+          q2: { answer: ``, note: `` },
+          q3: { answer: ``, note: `` },
+          q4: { answer: ``, note: `` },
+          q5: { answer: ``, note: `` },
+          q6: { answer: ``, note: `` }
+        },
+        bijzonderheden: [],
+        opmerkingen: ``
+      };
+    }
+
+    // =========================================================================
+    // APPLICATION STATE & SESSION PHOTO MEMORY
+    // =========================================================================
+    const sessionPhotoUrls = new Map();
+
+    let appState = {
+      activeMode: `field`,
+      protoExpanded: true,
+      records: buildInitialDemoRecords(),
+      draft: createEmptyDraft(),
+      selectedRecordId: `REG-DEMO-1`,
+      officeFilters: {
+        search: ``,
+        date: ``,
+        landmeter: ``,
+        attention: `all`
+      }
+    };
+
+    let saveTimer = null;
+
+    async function persistStateNow() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+        const el = document.getElementById(`autosave-status`);
+        if (el) {
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, `0`);
+          const mm = String(now.getMinutes()).padStart(2, `0`);
+          el.innerHTML = `<i data-lucide="save" width="14" height="14" aria-hidden="true"></i><span>Concept bewaard (${hh}:${mm})</span>`;
+          refreshIcons();
+        }
+      } catch (err) {
+        // Silent fallback if host API rejects
+      }
+    }
+
+    function scheduleStateSave() {
+      if (saveTimer) clearTimeout(saveTimer);
+      saveTimer = setTimeout(function () {
+        persistStateNow();
+      }, 180);
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return ``;
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    // =========================================================================
+    // DEMO VECTOR PHOTO RENDERER (Clean vector site sketches, 0 binary data)
+    // =========================================================================
+    function renderDemoSvgMarkup(demoKey, large) {
+      const w = large ? `640` : `320`;
+      const h = large ? `440` : `220`;
+      if (demoKey === `bord-paal`) {
+        return `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" width="${w}" height="${h}" role="img" aria-label="Veldschets verkeersbord en lantaarnpaal naast elkaar">
+            <rect width="320" height="220" fill="#e8eef5"/>
+            <rect x="0" y="158" width="320" height="62" fill="#d4d8dd"/>
+            <line x1="0" y1="158" x2="320" y2="158" stroke="#525252" stroke-width="2"/>
+            <!-- Lichtmast -->
+            <rect x="134" y="34" width="8" height="126" fill="#525252"/>
+            <path d="M138 34 L190 28 L190 36 L138 42 Z" fill="#525252"/>
+            <rect x="178" y="34" width="16" height="6" fill="#0f62fe"/>
+            <!-- Verkeersbord B01 vlak ernaast -->
+            <rect x="162" y="76" width="5" height="84" fill="#6f6f6f"/>
+            <polygon points="164,46 186,68 164,90 142,68" fill="#ffffff" stroke="#da1e28" stroke-width="4"/>
+            <polygon points="164,53 179,68 164,83 149,68" fill="#f4b400"/>
+            <!-- Meetpunten -->
+            <circle cx="138" cy="160" r="6" fill="#0f62fe"/>
+            <circle cx="164" cy="160" r="6" fill="#da1e28"/>
+            <rect x="14" y="14" width="150" height="44" fill="#ffffff" stroke="#8d8d8d" stroke-width="1"/>
+            <text x="22" y="32" font-family="IBM Plex Mono, monospace" font-size="10" fill="#161616" font-weight="600">PT 412 (LP) · Lichtmast</text>
+            <text x="22" y="48" font-family="IBM Plex Mono, monospace" font-size="10" fill="#da1e28" font-weight="600">PT 413 (VKB) · Bord B01</text>
+          </svg>
+        `;
+      }
+      if (demoKey === `duiker-onbekend`) {
+        return `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" width="${w}" height="${h}" role="img" aria-label="Veldschets duikerrooster zonder standaardcode">
+            <rect width="320" height="220" fill="#edf2ed"/>
+            <polygon points="0,145 110,120 210,120 320,145 320,220 0,220" fill="#c6c6c6"/>
+            <ellipse cx="160" cy="158" rx="46" ry="30" fill="#161616"/>
+            <line x1="126" y1="140" x2="126" y2="176" stroke="#8d8d8d" stroke-width="4"/>
+            <line x1="143" y1="132" x2="143" y2="184" stroke="#8d8d8d" stroke-width="4"/>
+            <line x1="160" y1="128" x2="160" y2="188" stroke="#8d8d8d" stroke-width="4"/>
+            <line x1="177" y1="132" x2="177" y2="184" stroke="#8d8d8d" stroke-width="4"/>
+            <line x1="194" y1="140" x2="194" y2="176" stroke="#8d8d8d" stroke-width="4"/>
+            <circle cx="160" cy="128" r="6" fill="#0f62fe"/>
+            <rect x="14" y="14" width="196" height="44" fill="#ffffff" stroke="#994d00" stroke-width="1.5"/>
+            <text x="22" y="32" font-family="IBM Plex Mono, monospace" font-size="10" fill="#994d00" font-weight="600">CODE: OVG-OBJ (TIJDELIJK)</text>
+            <text x="22" y="48" font-family="IBM Plex Sans, sans-serif" font-size="10" fill="#161616">Duikerrooster ontbreekt in codelijst</text>
+          </svg>
+        `;
+      }
+      return `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" width="${w}" height="${h}" role="img" aria-label="Veldschets dwarsprofiel watergang met sliblaag">
+          <rect width="320" height="220" fill="#f4f4f4"/>
+          <!-- Waterspiegel -->
+          <rect x="75" y="118" width="170" height="32" fill="#d0e2ff"/>
+          <!-- Sliblaag -->
+          <path d="M90 150 Q160 156 230 150 L215 178 Q160 184 105 178 Z" fill="#8d7b68"/>
+          <!-- Oever en bodem -->
+          <polyline points="20,88 70,88 105,178 215,178 242,88 300,88" fill="none" stroke="#161616" stroke-width="3"/>
+          <!-- Steile beschoeiing rechts -->
+          <line x1="238" y1="84" x2="238" y2="165" stroke="#525252" stroke-width="5"/>
+          <!-- Meetpunten -->
+          <circle cx="70" cy="88" r="5" fill="#0f62fe"/>
+          <circle cx="242" cy="88" r="5" fill="#da1e28"/>
+          <circle cx="160" cy="152" r="5" fill="#198038"/>
+          <circle cx="160" cy="180" r="5" fill="#6929c4"/>
+          <rect x="14" y="12" width="210" height="52" fill="#ffffff" stroke="#8d8d8d" stroke-width="1"/>
+          <text x="22" y="28" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#161616" font-weight="600">PROFIEL 08 · WG-14</text>
+          <text x="22" y="42" font-family="IBM Plex Mono, monospace" font-size="9" fill="#da1e28">INST-R direct bij beschoeiing</text>
+          <text x="22" y="56" font-family="IBM Plex Mono, monospace" font-size="9" fill="#6929c4">SLIB-BK / SLIB-OK apart gemeten</text>
+        </svg>
+      `;
+    }
+
+    function renderPhotoVisual(photo, large) {
+      if (photo.sourceType === `demo-svg`) {
+        return renderDemoSvgMarkup(photo.demoKey, large);
+      }
+      const objectUrl = sessionPhotoUrls.get(photo.id);
+      if (objectUrl) {
+        return `<img src="${escapeHtml(objectUrl)}" alt="Veldwerkfoto ${escapeHtml(photo.name)} gekoppeld aan ${escapeHtml(photo.projectnummer)}">`;
+      }
+      return `
+        <div style="padding: var(--space-md); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: var(--space-xs); height: 100%; background: var(--surface-container-high);">
+          <span class="label-mono">Sessie herladen</span>
+          <strong style="font-size: 0.8125rem;">${escapeHtml(photo.name)}</strong>
+          <span style="font-size: 0.75rem; color: var(--on-surface-variant);">Koppeling bewaard (${escapeHtml(photo.projectnummer)}). Binaire foto is in dit prototype niet op een server opgeslagen.</span>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // HEADER & MODE NAVIGATION
+    // =========================================================================
+    function switchMode(mode) {
+      appState.activeMode = mode;
+      const viewField = document.getElementById(`view-field`);
+      const viewOffice = document.getElementById(`view-office`);
+      const tabField = document.getElementById(`tab-field`);
+      const tabOffice = document.getElementById(`tab-office`);
+
+      if (viewField && viewOffice && tabField && tabOffice) {
+        if (mode === `field`) {
+          viewField.classList.remove(`is-hidden`);
+          viewOffice.classList.add(`is-hidden`);
+          tabField.classList.add(`is-active`);
+          tabOffice.classList.remove(`is-active`);
+        } else {
+          viewField.classList.add(`is-hidden`);
+          viewOffice.classList.remove(`is-hidden`);
+          tabField.classList.remove(`is-active`);
+          tabOffice.classList.add(`is-active`);
+          renderOfficeView();
+        }
+      }
+      scheduleStateSave();
+      refreshIcons();
+    }
+
+    function toggleProtoInfo() {
+      appState.protoExpanded = !appState.protoExpanded;
+      const strip = document.getElementById(`proto-strip`);
+      if (strip) {
+        strip.classList.toggle(`is-hidden`, !appState.protoExpanded);
+      }
+      scheduleStateSave();
+    }
+
+    function updateHeaderCounters() {
+      const today = getTodayIso();
+      const todayCount = appState.records.filter(function (r) { return r.datum === today; }).length;
+      const totalCount = appState.records.length;
+
+      const todayBadge = document.getElementById(`today-count-badge`);
+      if (todayBadge) todayBadge.textContent = `${todayCount} vandaag`;
+
+      const officeBadge = document.getElementById(`office-count-badge`);
+      if (officeBadge) officeBadge.textContent = String(totalCount);
+    }
+
+    // =========================================================================
+    // FIELD FORM LOGIC (Veldwerk invoer)
+    // =========================================================================
+    function syncFormFromDraft() {
+      const d = appState.draft;
+      const elProj = document.getElementById(`input-projectnummer`);
+      const elDatum = document.getElementById(`input-datum`);
+      const elLand = document.getElementById(`input-landmeter`);
+      const elLoc = document.getElementById(`input-locatie`);
+      const elEquipOther = document.getElementById(`input-equip-other`);
+      const elOpm = document.getElementById(`input-opmerkingen`);
+
+      if (elProj) elProj.value = d.projectnummer || ``;
+      if (elDatum) elDatum.value = d.datum || getTodayIso();
+      if (elLand) elLand.value = d.landmeter || ``;
+      if (elLoc) elLoc.value = d.locatie || ``;
+      if (elEquipOther) elEquipOther.value = d.apparatuurOverig || ``;
+      if (elOpm) elOpm.value = d.opmerkingen || ``;
+
+      renderEquipmentButtons();
+      renderChecklist();
+      renderBijzonderheden();
+      renderTodayJobsSidebar();
+    }
+
+    function onFieldDraftChange() {
+      const d = appState.draft;
+      const elProj = document.getElementById(`input-projectnummer`);
+      const elDatum = document.getElementById(`input-datum`);
+      const elLand = document.getElementById(`input-landmeter`);
+      const elLoc = document.getElementById(`input-locatie`);
+      const elEquipOther = document.getElementById(`input-equip-other`);
+      const elOpm = document.getElementById(`input-opmerkingen`);
+
+      if (elProj) d.projectnummer = elProj.value;
+      if (elDatum) d.datum = elDatum.value;
+      if (elLand) d.landmeter = elLand.value;
+      if (elLoc) d.locatie = elLoc.value;
+      if (elEquipOther) d.apparatuurOverig = elEquipOther.value;
+      if (elOpm) d.opmerkingen = elOpm.value;
+
+      // Update coupling labels on any attached photos when projectnummer changes
+      d.bijzonderheden.forEach(function (b) {
+        b.photos.forEach(function (p) {
+          p.projectnummer = d.projectnummer.trim() || `(Nog geen projectnr.)`;
+        });
+      });
+
+      clearFieldErrorMessages();
+      scheduleStateSave();
+    }
+
+    function quickSetLandmeter(idx) {
+      const presets = [`K. Jansen (demo)`, `R. Vermeer (demo)`, `T. de Groot (demo)`];
+      const name = presets[idx] || ``;
+      appState.draft.landmeter = name;
+      const el = document.getElementById(`input-landmeter`);
+      if (el) el.value = name;
+      onFieldDraftChange();
+    }
+
+    function quickSetMeettype(typeName) {
+      const el = document.getElementById(`input-locatie`);
+      if (!el) return;
+      const cur = el.value.trim();
+      if (!cur) {
+        el.value = `${typeName} — `;
+      } else if (!cur.includes(typeName)) {
+        el.value = `${cur} (${typeName})`;
+      }
+      el.focus();
+      onFieldDraftChange();
+    }
+
+    function appendOpmerking(text) {
+      const el = document.getElementById(`input-opmerkingen`);
+      if (!el) return;
+      const cur = el.value.trim();
+      el.value = cur ? `${cur} ${text}` : text;
+      onFieldDraftChange();
+    }
+
+    function toggleEquipment(name) {
+      const list = appState.draft.apparatuur;
+      const idx = list.indexOf(name);
+      if (idx === -1) {
+        list.push(name);
+      } else {
+        list.splice(idx, 1);
+      }
+      renderEquipmentButtons();
+      clearFieldErrorMessages();
+      scheduleStateSave();
+    }
+
+    function renderEquipmentButtons() {
+      const keys = [`GPS`, `Totalstation`, `Waterpas`, `Anders`];
+      keys.forEach(function (k) {
+        const btn = document.getElementById(`equip-${k}`);
+        if (btn) {
+          const active = appState.draft.apparatuur.indexOf(k) !== -1;
+          btn.classList.toggle(`is-selected`, active);
+          btn.setAttribute(`aria-pressed`, active ? `true` : `false`);
+        }
+      });
+      const otherWrap = document.getElementById(`equip-other-wrap`);
+      if (otherWrap) {
+        otherWrap.classList.toggle(`is-hidden`, appState.draft.apparatuur.indexOf(`Anders`) === -1);
+      }
+    }
+
+    function setChecklistAnswer(qId, ans) {
+      if (!appState.draft.checklist[qId]) {
+        appState.draft.checklist[qId] = { answer: ``, note: `` };
+      }
+      appState.draft.checklist[qId].answer = ans;
+
+      // Auto-open first bijzonderheid when Q5 ("Was er een bijzondere situatie of object?") is Ja
+      if (qId === `q5` && ans === `Ja` && appState.draft.bijzonderheden.length === 0) {
+        addBijzonderheid(true);
+      }
+      // Smart default for Q6 when Q5 is Nee
+      if (qId === `q5` && ans === `Nee` && !appState.draft.checklist.q6.answer) {
+        appState.draft.checklist.q6.answer = `N.V.T.`;
+      }
+
+      renderChecklist();
+      clearFieldErrorMessages();
+      scheduleStateSave();
+    }
+
+    function updateChecklistNote(qId, val) {
+      if (!appState.draft.checklist[qId]) {
+        appState.draft.checklist[qId] = { answer: `Nee`, note: `` };
+      }
+      appState.draft.checklist[qId].note = val;
+      clearFieldErrorMessages();
+      scheduleStateSave();
+    }
+
+    function quickFillNoNote(qId, snippet) {
+      if (!appState.draft.checklist[qId]) return;
+      appState.draft.checklist[qId].note = snippet;
+      renderChecklist();
+      scheduleStateSave();
+    }
+
+    function renderChecklist() {
+      const container = document.getElementById(`checklist-container`);
+      if (!container) return;
+
+      let answeredCount = 0;
+      const html = CHECKLIST_QUESTIONS.map(function (q, index) {
+        const entry = appState.draft.checklist[q.id] || { answer: ``, note: `` };
+        if (entry.answer) answeredCount++;
+
+        let stateClass = ``;
+        if (entry.answer === `Ja`) stateClass = `is-yes`;
+        else if (entry.answer === `Nee`) stateClass = `is-no`;
+        else if (entry.answer === `N.V.T.`) stateClass = `is-nvt`;
+
+        const noNoteHtml = entry.answer === `Nee` ? `
+          <div class="q-no-note">
+            <label class="field-label" for="note-${q.id}">
+              <span style="color: var(--error); font-weight: 600;">Korte toelichting (indien Nee aangekruist)</span>
+            </label>
+            <input class="input" type="text" id="note-${q.id}" value="${escapeHtml(entry.note)}" placeholder="Waarom niet? Geef korte toelichting voor de tekenaar…" oninput="updateChecklistNote('${q.id}', this.value)">
+            <div class="chip-row">
+              <button type="button" class="chip-btn" onclick="quickFillNoNote('${q.id}', 'Object niet bereikbaar door begroeiing/hek')">Niet bereikbaar</button>
+              <button type="button" class="chip-btn" onclick="quickFillNoNote('${q.id}', 'Code ontbreekt in veldboek; toegelicht bij bijzonderheden')">Code ontbreekt</button>
+              <button type="button" class="chip-btn" onclick="quickFillNoNote('${q.id}', 'Wordt nagestuurd of toegelicht bij bijzonderheid')">Zie bijzonderheid</button>
+            </div>
+          </div>
+        ` : ``;
+
+        return `
+          <div class="q-item ${stateClass}" id="q-wrap-${q.id}">
+            <div class="q-top">
+              <span class="q-num">0${index + 1}</span>
+              <div>
+                <p class="q-text">${escapeHtml(q.text)}</p>
+                <p class="q-hint">${escapeHtml(q.hint)}</p>
+              </div>
+            </div>
+            <div class="q-options" role="radiogroup" aria-label="${escapeHtml(q.text)}">
+              <button type="button" class="q-opt-btn ${entry.answer === `Ja` ? `is-active-yes` : ``}" onclick="setChecklistAnswer('${q.id}', 'Ja')" aria-pressed="${entry.answer === `Ja`}">Ja</button>
+              <button type="button" class="q-opt-btn ${entry.answer === `Nee` ? `is-active-no` : ``}" onclick="setChecklistAnswer('${q.id}', 'Nee')" aria-pressed="${entry.answer === `Nee`}">Nee</button>
+              <button type="button" class="q-opt-btn ${entry.answer === `N.V.T.` ? `is-active-nvt` : ``}" onclick="setChecklistAnswer('${q.id}', 'N.V.T.')" aria-pressed="${entry.answer === `N.V.T.`}">N.V.T.</button>
+            </div>
+            ${noNoteHtml}
+          </div>
+        `;
+      }).join(``);
+
+      container.innerHTML = html;
+
+      const progTag = document.getElementById(`checklist-progress-tag`);
+      if (progTag) {
+        progTag.textContent = `${answeredCount} / 6 ingevuld`;
+        progTag.className = answeredCount === 6 ? `tag tag--ok tag--mono` : `tag tag--neutral tag--mono`;
+      }
+    }
+
+    // =========================================================================
+    // BIJZONDERHEDEN & PHOTO COUPLING
+    // =========================================================================
+    function addBijzonderheid(silentScroll) {
+      const id = `B-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+      appState.draft.bijzonderheden.push({
+        id: id,
+        omschrijving: ``,
+        meetcode: ``,
+        toelichting: ``,
+        photos: []
+      });
+      renderBijzonderheden();
+      scheduleStateSave();
+      if (!silentScroll) {
+        const card = document.getElementById(`bijz-card-${id}`);
+        if (card) card.scrollIntoView({ behavior: `smooth`, block: `nearest` });
+      }
+    }
+
+    function removeBijzonderheid(id) {
+      appState.draft.bijzonderheden = appState.draft.bijzonderheden.filter(function (b) { return b.id !== id; });
+      renderBijzonderheden();
+      scheduleStateSave();
+    }
+
+    function updateBijzField(id, field, value) {
+      const item = appState.draft.bijzonderheden.find(function (b) { return b.id === id; });
+      if (!item) return;
+      item[field] = value;
+      scheduleStateSave();
+    }
+
+    function quickFillBijz(id, omschrijving, meetcode) {
+      const item = appState.draft.bijzonderheden.find(function (b) { return b.id === id; });
+      if (!item) return;
+      item.omschrijving = omschrijving;
+      if (meetcode) item.meetcode = meetcode;
+      renderBijzonderheden();
+      scheduleStateSave();
+    }
+
+    function handlePhotoFiles(bijzId, inputEl) {
+      if (!inputEl || !inputEl.files || inputEl.files.length === 0) return;
+      const item = appState.draft.bijzonderheden.find(function (b) { return b.id === bijzId; });
+      if (!item) return;
+
+      const projNr = (appState.draft.projectnummer || ``).trim() || `(Nog geen projectnr.)`;
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, `0`)}:${String(now.getMinutes()).padStart(2, `0`)}`;
+      const dateStr = appState.draft.datum || getTodayIso();
+
+      Array.from(inputEl.files).forEach(function (file) {
+        const photoId = `PH-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
+        const objUrl = URL.createObjectURL(file);
+        sessionPhotoUrls.set(photoId, objUrl);
+
+        const kb = Math.max(1, Math.round(file.size / 1024));
+        const sizeLabel = kb > 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${kb} KB`;
+
+        item.photos.push({
+          id: photoId,
+          projectnummer: projNr,
+          bijzonderheidId: bijzId,
+          name: file.name,
+          sizeLabel: sizeLabel,
+          timestamp: `${dateStr} ${timeStr}`,
+          sourceType: `upload`,
+          demoKey: ``
+        });
+      });
+
+      inputEl.value = ``;
+      renderBijzonderheden();
+      scheduleStateSave();
+    }
+
+    function addDemoPhotoToBijz(bijzId, demoKey) {
+      const item = appState.draft.bijzonderheden.find(function (b) { return b.id === bijzId; });
+      if (!item) return;
+      const tpl = DEMO_PHOTO_TEMPLATES[demoKey];
+      if (!tpl) return;
+
+      const projNr = (appState.draft.projectnummer || ``).trim() || `(Nog geen projectnr.)`;
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, `0`)}:${String(now.getMinutes()).padStart(2, `0`)}`;
+      const dateStr = appState.draft.datum || getTodayIso();
+
+      item.photos.push({
+        id: `PH-${Date.now()}-${Math.floor(Math.random() * 10000)}`,
+        projectnummer: projNr,
+        bijzonderheidId: bijzId,
+        name: tpl.filename,
+        sizeLabel: `Demo-veldschets`,
+        timestamp: `${dateStr} ${timeStr}`,
+        sourceType: `demo-svg`,
+        demoKey: demoKey
+      });
+
+      renderBijzonderheden();
+      scheduleStateSave();
+    }
+
+    function removePhotoFromBijz(bijzId, photoId) {
+      const item = appState.draft.bijzonderheden.find(function (b) { return b.id === bijzId; });
+      if (!item) return;
+      item.photos = item.photos.filter(function (p) { return p.id !== photoId; });
+      if (sessionPhotoUrls.has(photoId)) {
+        URL.revokeObjectURL(sessionPhotoUrls.get(photoId));
+        sessionPhotoUrls.delete(photoId);
+      }
+      renderBijzonderheden();
+      scheduleStateSave();
+    }
+
+    function renderBijzonderheden() {
+      const container = document.getElementById(`bijzonderheden-list`);
+      const tag = document.getElementById(`bijz-count-tag`);
+      if (!container) return;
+
+      const list = appState.draft.bijzonderheden;
+      if (tag) {
+        tag.textContent = `${list.length} toegevoegd`;
+      }
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div style="background: var(--background); padding: var(--space-md); border-left: 3px solid var(--outline-variant);">
+            <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);">
+              Geen bijzonderheden toegevoegd. Tik op <strong>+ Bijzonderheid toevoegen</strong> zodra er een afwijkend object, ontbrekende meetcode of lastige situatie is.
+            </p>
+          </div>
+        `;
+        refreshIcons();
+        return;
+      }
+
+      const projLabel = (appState.draft.projectnummer || ``).trim() || `Projectnr. invullen`;
+
+      container.innerHTML = list.map(function (b, idx) {
+        const nr = idx + 1;
+        const photosHtml = b.photos.length > 0 ? `
+          <div class="photo-grid">
+            ${b.photos.map(function (p) {
+              return `
+                <div class="photo-thumb-card">
+                  <button type="button" class="photo-thumb-media" onclick="openDraftPhotoLightbox('${b.id}', '${p.id}')" aria-label="Bekijk foto ${escapeHtml(p.name)}">
+                    ${renderPhotoVisual(p, false)}
+                  </button>
+                  <div class="photo-thumb-meta">
+                    <span class="photo-coupling" title="Automatische koppeling">${escapeHtml(projLabel)} · #${nr}</span>
+                    <div class="photo-name-row">
+                      <span class="photo-filename">${escapeHtml(p.name)}</span>
+                      <button type="button" class="icon-btn" onclick="removePhotoFromBijz('${b.id}', '${p.id}')" aria-label="Verwijder foto ${escapeHtml(p.name)}">
+                        <i data-lucide="x" width="14" height="14" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join(``)}
+          </div>
+        ` : ``;
+
+        return `
+          <div class="bijz-card" id="bijz-card-${b.id}">
+            <div class="bijz-head">
+              <span class="bijz-title">Bijzonderheid #${nr} · Gekoppeld aan ${escapeHtml(projLabel)}</span>
+              <button type="button" class="btn btn--danger-ghost btn--compact" onclick="removeBijzonderheid('${b.id}')">
+                <i data-lucide="trash-2" width="15" height="15" aria-hidden="true"></i>
+                <span>Verwijder</span>
+              </button>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="bijz-omschrijving-${b.id}">Omschrijving bijzondere situatie / object</label>
+              <input class="input" type="text" id="bijz-omschrijving-${b.id}" value="${escapeHtml(b.omschrijving)}" placeholder="Wat trof je in het veld aan?" oninput="updateBijzField('${b.id}', 'omschrijving', this.value)">
+              <div class="chip-row">
+                <button type="button" class="chip-btn" onclick="quickFillBijz('${b.id}', 'Object ontbreekt in standaard codelijst veldboek', 'OVG-OBJ')">Geen code in veldboek</button>
+                <button type="button" class="chip-btn" onclick="quickFillBijz('${b.id}', '2 objecten op dezelfde plek gemeten (bijv. bord + paal)', 'VKB / LP')">2 punten op 1 plek</button>
+                <button type="button" class="chip-btn" onclick="quickFillBijz('${b.id}', 'Afwijkende oever / sliblaag in dwarsprofiel', 'INST-R / SLIB-BK')">Afwijkend profiel / slib</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="bijz-code-${b.id}">Gebruikte meetcode in veldboek</label>
+              <input class="input" type="text" id="bijz-code-${b.id}" value="${escapeHtml(b.meetcode)}" placeholder="Bijv. OVG-OBJ, VKB, INST-L, SLIB-BK" oninput="updateBijzField('${b.id}', 'meetcode', this.value)">
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="bijz-toelichting-${b.id}">Toelichting voor de tekenaar (AutoCAD / InfraCAD / QGIS)</label>
+              <textarea class="textarea" id="bijz-toelichting-${b.id}" placeholder="Welk materiaal is het, welk verkeersbord, of hoe moet dit verwerkt worden?" oninput="updateBijzField('${b.id}', 'toelichting', this.value)">${escapeHtml(b.toelichting)}</textarea>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">Foto’s koppelen aan Bijzonderheid #${nr}</span>
+              <div class="photo-upload-row">
+                <label class="photo-label-btn" for="photo-input-${b.id}">
+                  <i data-lucide="camera" width="18" height="18" aria-hidden="true"></i>
+                  <span>Foto maken / kiezen (telefoon)</span>
+                </label>
+                <input class="file-input-hidden" type="file" id="photo-input-${b.id}" accept="image/*" capture="environment" multiple onchange="handlePhotoFiles('${b.id}', this)">
+                <button type="button" class="btn btn--ghost btn--compact" onclick="addDemoPhotoToBijz('${b.id}', 'bord-paal')">+ Voorbeeldfoto bord/paal</button>
+                <button type="button" class="btn btn--ghost btn--compact" onclick="addDemoPhotoToBijz('${b.id}', 'sloot-slib')">+ Voorbeeldfoto slib/oever</button>
+              </div>
+              ${photosHtml}
+            </div>
+          </div>
+        `;
+      }).join(``);
+
+      refreshIcons();
+    }
+
+    // =========================================================================
+    // FORM VALIDATION & SUBMISSION
+    // =========================================================================
+    function clearFieldErrorMessages() {
+      const ids = [`err-projectnummer`, `err-datum`, `err-landmeter`, `err-locatie`, `err-equip`, `err-checklist`];
+      ids.forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove(`is-visible`);
+      });
+      [`input-projectnummer`, `input-datum`, `input-landmeter`, `input-locatie`].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove(`is-error`);
+      });
+      CHECKLIST_QUESTIONS.forEach(function (q) {
+        const wrap = document.getElementById(`q-wrap-${q.id}`);
+        if (wrap) wrap.classList.remove(`is-missing`);
+      });
+    }
+
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      clearFieldErrorMessages();
+      const d = appState.draft;
+      let firstInvalidEl = null;
+      let hasError = false;
+
+      if (!d.projectnummer || !d.projectnummer.trim()) {
+        hasError = true;
+        const inp = document.getElementById(`input-projectnummer`);
+        const err = document.getElementById(`err-projectnummer`);
+        if (inp) inp.classList.add(`is-error`);
+        if (err) err.classList.add(`is-visible`);
+        if (!firstInvalidEl) firstInvalidEl = inp;
+      }
+      if (!d.datum) {
+        hasError = true;
+        const inp = document.getElementById(`input-datum`);
+        const err = document.getElementById(`err-datum`);
+        if (inp) inp.classList.add(`is-error`);
+        if (err) err.classList.add(`is-visible`);
+        if (!firstInvalidEl) firstInvalidEl = inp;
+      }
+      if (!d.landmeter || !d.landmeter.trim()) {
+        hasError = true;
+        const inp = document.getElementById(`input-landmeter`);
+        const err = document.getElementById(`err-landmeter`);
+        if (inp) inp.classList.add(`is-error`);
+        if (err) err.classList.add(`is-visible`);
+        if (!firstInvalidEl) firstInvalidEl = inp;
+      }
+      if (!d.locatie || !d.locatie.trim()) {
+        hasError = true;
+        const inp = document.getElementById(`input-locatie`);
+        const err = document.getElementById(`err-locatie`);
+        if (inp) inp.classList.add(`is-error`);
+        if (err) err.classList.add(`is-visible`);
+        if (!firstInvalidEl) firstInvalidEl = inp;
+      }
+      if (!d.apparatuur || d.apparatuur.length === 0) {
+        hasError = true;
+        const err = document.getElementById(`err-equip`);
+        if (err) err.classList.add(`is-visible`);
+        if (!firstInvalidEl) firstInvalidEl = err;
+      }
+
+      let missingQuestions = 0;
+      CHECKLIST_QUESTIONS.forEach(function (q) {
+        const entry = d.checklist[q.id];
+        if (!entry || !entry.answer) {
+          missingQuestions++;
+          const wrap = document.getElementById(`q-wrap-${q.id}`);
+          if (wrap) wrap.classList.add(`is-missing`);
+          if (!firstInvalidEl) firstInvalidEl = wrap;
+        }
+      });
+      if (missingQuestions > 0) {
+        hasError = true;
+        const err = document.getElementById(`err-checklist`);
+        if (err) err.classList.add(`is-visible`);
+      }
+
+      const feedback = document.getElementById(`field-feedback`);
+      if (hasError) {
+        if (feedback) {
+          feedback.className = `status-banner status-banner--error`;
+          feedback.innerHTML = `
+            <strong>Controle nog niet compleet</strong>
+            <span style="font-size: 0.875rem;">Vul de gemarkeerde projectgegevens en alle 6 controlepunten in voordat je de registratie opslaat.</span>
+          `;
+        }
+        if (firstInvalidEl && typeof firstInvalidEl.scrollIntoView === `function`) {
+          firstInvalidEl.scrollIntoView({ behavior: `smooth`, block: `center` });
+        }
+        return;
+      }
+
+      // Build immutable registration record
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, `0`)}:${String(now.getMinutes()).padStart(2, `0`)}`;
+      const projClean = d.projectnummer.trim();
+      const recId = `REG-${Date.now()}`;
+
+      const clonedBijz = d.bijzonderheden
+        .filter(function (b) {
+          return b.omschrijving.trim() || b.meetcode.trim() || b.toelichting.trim() || b.photos.length > 0;
+        })
+        .map(function (b) {
+          return {
+            id: b.id,
+            omschrijving: b.omschrijving.trim() || `Bijzondere situatie zonder korte titel`,
+            meetcode: b.meetcode.trim() || `Niet opgegeven`,
+            toelichting: b.toelichting.trim(),
+            photos: b.photos.map(function (p) {
+              return {
+                id: p.id,
+                projectnummer: projClean,
+                bijzonderheidId: b.id,
+                name: p.name,
+                sizeLabel: p.sizeLabel,
+                timestamp: p.timestamp,
+                sourceType: p.sourceType,
+                demoKey: p.demoKey
+              };
+            })
+          };
+        });
+
+      const newRecord = {
+        id: recId,
+        isDemo: false,
+        projectnummer: projClean,
+        datum: d.datum,
+        tijd: timeStr,
+        landmeter: d.landmeter.trim(),
+        locatie: d.locatie.trim(),
+        apparatuur: d.apparatuur.slice(),
+        apparatuurOverig: d.apparatuurOverig.trim(),
+        checklist: JSON.parse(JSON.stringify(d.checklist)),
+        bijzonderheden: clonedBijz,
+        opmerkingen: d.opmerkingen.trim(),
+        officeStatus: `Nieuw`
+      };
+
+      appState.records.unshift(newRecord);
+      appState.selectedRecordId = recId;
+
+      // Reset form for the next job today, keeping Landmeter + Datum!
+      const keepLandmeter = d.landmeter.trim();
+      const keepDatum = d.datum;
+      appState.draft = createEmptyDraft();
+      appState.draft.landmeter = keepLandmeter;
+      appState.draft.datum = keepDatum;
+
+      syncFormFromDraft();
+      updateHeaderCounters();
+      persistStateNow();
+
+      const totalPhotos = clonedBijz.reduce(function (sum, b) { return sum + b.photos.length; }, 0);
+      if (feedback) {
+        feedback.className = `status-banner`;
+        feedback.innerHTML = `
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-sm);">
+            <strong>Klus ${escapeHtml(newRecord.projectnummer)} opgeslagen en beschikbaar op kantoor</strong>
+            <span class="tag tag--ok tag--mono">${escapeHtml(newRecord.tijd)}</span>
+          </div>
+          <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);">
+            Vastgelegd voor tekenaar: 6 controlepunten, ${clonedBijz.length} bijzonderhe${clonedBijz.length === 1 ? `id` : `den`} en ${totalPhotos} gekoppelde foto${totalPhotos === 1 ? `` : `’s`}. Je naam en datum staan al klaar voor je volgende klus vandaag.
+          </p>
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+            <button type="button" class="btn btn--primary btn--compact" onclick="openRecordInOffice('${recId}')">
+              <span>Bekijk in Kantooromgeving</span>
+              <i data-lucide="arrow-right" width="16" height="16" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="btn btn--ghost btn--compact" onclick="dismissFeedback()">Sluit melding</button>
+          </div>
+        `;
+        feedback.scrollIntoView({ behavior: `smooth`, block: `nearest` });
+        refreshIcons();
+      }
+    }
+
+    function dismissFeedback() {
+      const fb = document.getElementById(`field-feedback`);
+      if (fb) fb.classList.add(`is-hidden`);
+    }
+
+    function openRecordInOffice(recId) {
+      appState.selectedRecordId = recId;
+      clearOfficeFilters();
+      switchMode(`office`);
+    }
+
+    function renderTodayJobsSidebar() {
+      const today = getTodayIso();
+      const dateLbl = document.getElementById(`today-date-label`);
+      if (dateLbl) dateLbl.textContent = today;
+
+      const listEl = document.getElementById(`today-jobs-list`);
+      if (!listEl) return;
+
+      const todays = appState.records.filter(function (r) { return r.datum === today; });
+      if (todays.length === 0) {
+        listEl.innerHTML = `<p class="section-sub">Nog geen klussen opgeslagen voor vandaag (${today}).</p>`;
+        return;
+      }
+
+      listEl.innerHTML = todays.map(function (r) {
+        const bijzCount = r.bijzonderheden.length;
+        const neeCount = countNeeAnswers(r);
+        const badgeHtml = (bijzCount > 0 || neeCount > 0)
+          ? `<span class="tag tag--warn tag--mono">${bijzCount} bijz · ${neeCount} Nee</span>`
+          : `<span class="tag tag--ok tag--mono">OK</span>`;
+        const demoTag = r.isDemo ? `<span class="tag tag--neutral">Demo</span>` : `<span class="tag tag--mono">Nieuw</span>`;
+
+        return `
+          <div class="today-item">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+              <strong class="record-proj">${escapeHtml(r.projectnummer)}</strong>
+              <span class="label-mono">${escapeHtml(r.tijd || `--:--`)}</span>
+            </div>
+            <div style="font-size: 0.875rem; color: var(--on-surface);">${escapeHtml(r.locatie)}</div>
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-xs); margin-top: 2px;">
+              <div style="display: flex; gap: var(--space-xs); flex-wrap: wrap;">
+                ${badgeHtml}
+                ${demoTag}
+              </div>
+              <button type="button" class="btn btn--ghost btn--compact" style="min-height: 32px; padding: 2px var(--space-sm);" onclick="openRecordInOffice('${r.id}')">Openen op kantoor</button>
+            </div>
+          </div>
+        `;
+      }).join(``);
+    }
+
+    // =========================================================================
+    // OFFICE VIEW (Kantooromgeving voor tekenaars)
+    // =========================================================================
+    function countNeeAnswers(rec) {
+      let c = 0;
+      CHECKLIST_QUESTIONS.forEach(function (q) {
+        if (rec.checklist && rec.checklist[q.id] && rec.checklist[q.id].answer === `Nee`) c++;
+      });
+      return c;
+    }
+
+    function countRecordPhotos(rec) {
+      return (rec.bijzonderheden || []).reduce(function (sum, b) {
+        return sum + (b.photos ? b.photos.length : 0);
+      }, 0);
+    }
+
+    function populateLandmeterFilter() {
+      const sel = document.getElementById(`filter-landmeter`);
+      if (!sel) return;
+      const current = appState.officeFilters.landmeter || ``;
+      const names = [];
+      appState.records.forEach(function (r) {
+        if (r.landmeter && names.indexOf(r.landmeter) === -1) {
+          names.push(r.landmeter);
+        }
+      });
+
+      sel.innerHTML = `<option value="">Alle landmeters</option>` + names.map(function (n) {
+        return `<option value="${escapeHtml(n)}" ${n === current ? `selected` : ``}>${escapeHtml(n)}</option>`;
+      }).join(``);
+    }
+
+    function getFilteredRecords() {
+      const f = appState.officeFilters;
+      const q = (f.search || ``).trim().toLowerCase();
+      return appState.records.filter(function (r) {
+        if (f.date && r.datum !== f.date) return false;
+        if (f.landmeter && r.landmeter !== f.landmeter) return false;
+        const hasAttention = r.bijzonderheden.length > 0 || countNeeAnswers(r) > 0;
+        if (f.attention === `attention` && !hasAttention) return false;
+        if (f.attention === `clean` && hasAttention) return false;
+        if (q) {
+          const hay = [
+            r.projectnummer,
+            r.locatie,
+            r.landmeter,
+            r.opmerkingen,
+            (r.bijzonderheden || []).map(function (b) { return `${b.omschrijving} ${b.meetcode} ${b.toelichting}`; }).join(` `)
+          ].join(` `).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function applyOfficeFilters() {
+      const elSearch = document.getElementById(`filter-search`);
+      const elDate = document.getElementById(`filter-date`);
+      const elLand = document.getElementById(`filter-landmeter`);
+      const elAtt = document.getElementById(`filter-attention`);
+
+      appState.officeFilters.search = elSearch ? elSearch.value : ``;
+      appState.officeFilters.date = elDate ? elDate.value : ``;
+      appState.officeFilters.landmeter = elLand ? elLand.value : ``;
+      appState.officeFilters.attention = elAtt ? elAtt.value : `all`;
+
+      renderOfficeView();
+      scheduleStateSave();
+    }
+
+    function clearOfficeFilters() {
+      appState.officeFilters = { search: ``, date: ``, landmeter: ``, attention: `all` };
+      const elSearch = document.getElementById(`filter-search`);
+      const elDate = document.getElementById(`filter-date`);
+      const elLand = document.getElementById(`filter-landmeter`);
+      const elAtt = document.getElementById(`filter-attention`);
+      if (elSearch) elSearch.value = ``;
+      if (elDate) elDate.value = ``;
+      if (elLand) elLand.value = ``;
+      if (elAtt) elAtt.value = `all`;
+      renderOfficeView();
+      scheduleStateSave();
+    }
+
+    function selectOfficeRecord(recId) {
+      appState.selectedRecordId = recId;
+      renderOfficeView();
+      scheduleStateSave();
+    }
+
+    function updateOfficeStatus(recId, status) {
+      const rec = appState.records.find(function (r) { return r.id === recId; });
+      if (!rec) return;
+      rec.officeStatus = status;
+      renderOfficeView();
+      scheduleStateSave();
+    }
+
+    function renderOfficeKpis() {
+      const total = appState.records.length;
+      const today = getTodayIso();
+      const todayCnt = appState.records.filter(function (r) { return r.datum === today; }).length;
+      const withBijz = appState.records.filter(function (r) { return r.bijzonderheden.length > 0; }).length;
+      const totalNee = appState.records.reduce(function (s, r) { return s + countNeeAnswers(r); }, 0);
+      const totalPhotos = appState.records.reduce(function (s, r) { return s + countRecordPhotos(r); }, 0);
+
+      const elTotal = document.getElementById(`kpi-total`);
+      const elSub = document.getElementById(`kpi-today-sub`);
+      const elBijz = document.getElementById(`kpi-bijz`);
+      const elNee = document.getElementById(`kpi-nee`);
+      const elPh = document.getElementById(`kpi-photos`);
+
+      if (elTotal) elTotal.textContent = String(total);
+      if (elSub) elSub.textContent = `${todayCnt} vandaag geregistreerd`;
+      if (elBijz) elBijz.textContent = String(withBijz);
+      if (elNee) elNee.textContent = String(totalNee);
+      if (elPh) elPh.textContent = String(totalPhotos);
+    }
+
+    function renderOfficeView() {
+      populateLandmeterFilter();
+      renderOfficeKpis();
+
+      const filtered = getFilteredRecords();
+      const countEl = document.getElementById(`office-result-count`);
+      if (countEl) countEl.textContent = `${filtered.length} ${filtered.length === 1 ? `resultaat` : `resultaten`}`;
+
+      const listEl = document.getElementById(`office-record-list`);
+      const detailEl = document.getElementById(`office-detail-container`);
+      if (!listEl || !detailEl) return;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="empty-state">
+            <strong>Geen veldcontroles gevonden</strong>
+            <span style="font-size: 0.875rem; color: var(--on-surface-variant);">Pas de zoekterm of filters aan om alle registraties weer te zien.</span>
+            <button type="button" class="btn btn--secondary btn--compact" onclick="clearOfficeFilters()">Filters wissen</button>
+          </div>
+        `;
+        detailEl.innerHTML = `
+          <div class="empty-state">
+            <strong>Selecteer een veldcontrole</strong>
+            <span style="font-size: 0.875rem; color: var(--on-surface-variant);">Zodra een registratie in de lijst verschijnt, zie je hier de volledige controlelijst, bijzonderheden en gekoppelde foto’s.</span>
+          </div>
+        `;
+        return;
+      }
+
+      // Ensure selectedRecordId is in filtered list
+      const selectedExists = filtered.some(function (r) { return r.id === appState.selectedRecordId; });
+      if (!selectedExists) {
+        appState.selectedRecordId = filtered[0].id;
+      }
+
+      listEl.innerHTML = filtered.map(function (r) {
+        const isSelected = r.id === appState.selectedRecordId;
+        const bijzCount = r.bijzonderheden.length;
+        const neeCount = countNeeAnswers(r);
+        const photoCount = countRecordPhotos(r);
+
+        let barClass = ``;
+        if (neeCount > 0) barClass = `has-error`;
+        else if (bijzCount > 0) barClass = `has-attention`;
+
+        const statusClass = r.officeStatus === `Verwerkt`
+          ? `tag--ok`
+          : (r.officeStatus === `In verwerking` ? `` : `tag--neutral`);
+
+        return `
+          <button type="button" class="record-row ${barClass} ${isSelected ? `is-selected` : ``}" onclick="selectOfficeRecord('${r.id}')" role="option" aria-selected="${isSelected}">
+            <div class="record-row-top">
+              <span class="record-proj">${escapeHtml(r.projectnummer)}</span>
+              <span class="record-date">${escapeHtml(r.datum)} · ${escapeHtml(r.tijd || `--:--`)}</span>
+            </div>
+            <div class="record-loc">${escapeHtml(r.locatie)}</div>
+            <div class="record-meta">
+              <span>${escapeHtml(r.landmeter)}</span>
+              <span>·</span>
+              <span>${escapeHtml(r.apparatuur.join(`, `))}</span>
+            </div>
+            <div class="record-tags">
+              ${neeCount > 0 ? `<span class="tag tag--alert tag--mono">${neeCount}× Nee</span>` : ``}
+              ${bijzCount > 0 ? `<span class="tag tag--warn tag--mono">${bijzCount} bijzonderhe${bijzCount === 1 ? `id` : `den`}</span>` : ``}
+              ${neeCount === 0 && bijzCount === 0 ? `<span class="tag tag--ok tag--mono">Volledig OK</span>` : ``}
+              ${photoCount > 0 ? `<span class="tag tag--neutral tag--mono">${photoCount} foto${photoCount === 1 ? `` : `’s`}</span>` : ``}
+              <span class="tag ${statusClass}">${escapeHtml(r.officeStatus || `Nieuw`)}</span>
+              ${r.isDemo ? `<span class="tag tag--neutral">Demo</span>` : ``}
+            </div>
+          </button>
+        `;
+      }).join(``);
+
+      const selected = filtered.find(function (r) { return r.id === appState.selectedRecordId; }) || filtered[0];
+      renderOfficeDetail(selected, detailEl);
+      refreshIcons();
+    }
+
+    function renderOfficeDetail(rec, container) {
+      const neeItems = [];
+      CHECKLIST_QUESTIONS.forEach(function (q, idx) {
+        const ans = rec.checklist && rec.checklist[q.id];
+        if (ans && ans.answer === `Nee`) {
+          neeItems.push({ num: idx + 1, text: q.text, note: ans.note });
+        }
+      });
+
+      const equipLabel = rec.apparatuur.map(function (a) {
+        if (a === `Anders` && rec.apparatuurOverig) return rec.apparatuurOverig;
+        return a;
+      }).join(`, `);
+
+      // Prominent Attention Section (Afwijkingen & Bijzonderheden)
+      let attentionHtml = ``;
+      if (neeItems.length > 0 || rec.bijzonderheden.length > 0) {
+        const neeBlock = neeItems.length > 0 ? `
+          <div class="attention-box attention-box--error">
+            <div style="display: flex; align-items: center; gap: var(--space-sm);">
+              <i data-lucide="alert-triangle" width="18" height="18" style="color: var(--error);" aria-hidden="true"></i>
+              <strong style="color: var(--on-error-container);">Afwijkingen uit veldcontrole (${neeItems.length}× Nee)</strong>
+            </div>
+            ${neeItems.map(function (ni) {
+              return `
+                <div style="border-top: var(--rule); padding-top: var(--space-sm);">
+                  <div style="font-weight: 500;">0${ni.num}. ${escapeHtml(ni.text)}</div>
+                  <div style="font-size: 0.875rem; color: var(--on-surface-variant); margin-top: 2px;">
+                    Toelichting landmeter: ${escapeHtml(ni.note || `Geen toelichting ingevuld`)}
+                  </div>
+                </div>
+              `;
+            }).join(``)}
+          </div>
+        ` : ``;
+
+        const bijzBlock = rec.bijzonderheden.length > 0 ? `
+          <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+            <div style="display: flex; align-items: center; gap: var(--space-sm);">
+              <i data-lucide="flag" width="18" height="18" style="color: var(--warning);" aria-hidden="true"></i>
+              <strong>Geregistreerde bijzonderheden (${rec.bijzonderheden.length})</strong>
+            </div>
+            ${rec.bijzonderheden.map(function (b, idx) {
+              const nr = idx + 1;
+              const hasPhotos = b.photos && b.photos.length > 0;
+              return `
+                <div class="office-bijz-card ${hasPhotos ? `` : `no-photos`}">
+                  <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm);">
+                      <span class="tag tag--warn tag--mono">Bijzonderheid #${nr}</span>
+                      <span class="tag tag--mono">Code: ${escapeHtml(b.meetcode || `—`)}</span>
+                    </div>
+                    <div>
+                      <span class="label-mono">Omschrijving</span>
+                      <p style="margin: 2px 0 0 0; font-weight: 500;">${escapeHtml(b.omschrijving)}</p>
+                    </div>
+                    <div>
+                      <span class="label-mono">Toelichting voor tekenaar</span>
+                      <p style="margin: 2px 0 0 0; font-size: 0.9375rem; color: var(--on-surface);">
+                        ${escapeHtml(b.toelichting || `Geen aanvullende toelichting opgegeven.`)}
+                      </p>
+                    </div>
+                  </div>
+                  ${hasPhotos ? `
+                    <div style="display: flex; flex-direction: column; gap: var(--space-xs);">
+                      <span class="label-mono">Gekoppelde foto’s (${b.photos.length})</span>
+                      <div class="photo-grid" style="grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));">
+                        ${b.photos.map(function (p) {
+                          return `
+                            <div class="photo-thumb-card" style="background: var(--background);">
+                              <button type="button" class="photo-thumb-media" onclick="openRecordPhotoLightbox('${rec.id}', '${b.id}', '${p.id}')" aria-label="Open foto ${escapeHtml(p.name)}">
+                                ${renderPhotoVisual(p, false)}
+                              </button>
+                              <div class="photo-thumb-meta">
+                                <span class="photo-coupling">${escapeHtml(rec.projectnummer)} · #${nr}</span>
+                                <span class="photo-filename">${escapeHtml(p.name)}</span>
+                              </div>
+                            </div>
+                          `;
+                        }).join(``)}
+                      </div>
+                    </div>
+                  ` : ``}
+                </div>
+              `;
+            }).join(``)}
+          </div>
+        ` : ``;
+
+        attentionHtml = `
+          <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+            ${neeBlock}
+            ${bijzBlock}
+          </div>
+        `;
+      } else {
+        attentionHtml = `
+          <div class="status-banner">
+            <strong>Geen bijzonderheden of afwijkingen gemeld</strong>
+            <span style="font-size: 0.875rem; color: var(--on-surface-variant);">Alle relevante controlepunten zijn akkoord bevonden in het veld; gegevens zijn gereed voor verwerking in InfraCAD / AutoCAD.</span>
+          </div>
+        `;
+      }
+
+      // Checklist Table
+      const checklistRowsHtml = CHECKLIST_QUESTIONS.map(function (q, idx) {
+        const entry = (rec.checklist && rec.checklist[q.id]) || { answer: `—`, note: `` };
+        let ansTag = `<span class="tag tag--neutral tag--mono">${escapeHtml(entry.answer)}</span>`;
+        if (entry.answer === `Ja`) ansTag = `<span class="tag tag--ok tag--mono">Ja</span>`;
+        else if (entry.answer === `Nee`) ansTag = `<span class="tag tag--alert tag--mono">Nee</span>`;
+
+        return `
+          <tr>
+            <td style="font-family: var(--font-label); color: var(--on-surface-variant); width: 42px;">0${idx + 1}</td>
+            <td>
+              <div>${escapeHtml(q.text)}</div>
+              ${entry.note ? `<div style="font-size: 0.8125rem; color: var(--error); margin-top: 4px;">Toelichting: ${escapeHtml(entry.note)}</div>` : ``}
+            </td>
+            <td style="width: 96px;">${ansTag}</td>
+          </tr>
+        `;
+      }).join(``);
+
+      container.innerHTML = `
+        <article class="detail-panel">
+          <div class="detail-header">
+            <div>
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm);">
+                <span class="label-mono">${escapeHtml(rec.id)}</span>
+                ${rec.isDemo ? `<span class="tag tag--neutral">Voorbeeldregistratie (demo)</span>` : `<span class="tag tag--mono">Nieuw ingediend</span>`}
+              </div>
+              <h2 class="section-title" style="margin-top: var(--space-xs);">${escapeHtml(rec.projectnummer)} — ${escapeHtml(rec.locatie)}</h2>
+            </div>
+
+            <div class="field-group" style="min-width: 190px;">
+              <label class="field-label" for="detail-office-status">Verwerkingsstatus kantoor</label>
+              <select class="select" id="detail-office-status" onchange="updateOfficeStatus('${rec.id}', this.value)">
+                <option value="Nieuw" ${rec.officeStatus === `Nieuw` ? `selected` : ``}>Nieuw (te verwerken)</option>
+                <option value="In verwerking" ${rec.officeStatus === `In verwerking` ? `selected` : ``}>In verwerking (CAD/QGIS)</option>
+                <option value="Verwerkt" ${rec.officeStatus === `Verwerkt` ? `selected` : ``}>Verwerkt &amp; gereed</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="detail-meta-grid">
+            <div>
+              <div class="meta-cell-label">Datum &amp; tijd</div>
+              <div class="meta-cell-val" style="font-family: var(--font-label);">${escapeHtml(rec.datum)} · ${escapeHtml(rec.tijd || `--:--`)}</div>
+            </div>
+            <div>
+              <div class="meta-cell-label">Landmeter</div>
+              <div class="meta-cell-val">${escapeHtml(rec.landmeter)}</div>
+            </div>
+            <div>
+              <div class="meta-cell-label">Meetapparatuur</div>
+              <div class="meta-cell-val">${escapeHtml(equipLabel)}</div>
+            </div>
+            <div>
+              <div class="meta-cell-label">Gekoppelde foto’s</div>
+              <div class="meta-cell-val" style="font-family: var(--font-label);">${countRecordPhotos(rec)} foto’s</div>
+            </div>
+          </div>
+
+          ${attentionHtml}
+
+          <div>
+            <div class="section-head">
+              <h3 class="step-title">Volledige veldcontrolelijst</h3>
+              <span class="label-mono">6 controlepunten</span>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Nr</th>
+                  <th>Controlepunt</th>
+                  <th>Antwoord</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${checklistRowsHtml}
+              </tbody>
+            </table>
+          </div>
+
+          <div>
+            <div class="section-head">
+              <h3 class="step-title">Algemene opmerkingen landmeter</h3>
+            </div>
+            <div style="background: var(--background); padding: var(--space-md);">
+              <p style="margin: 0; font-size: 0.9375rem; color: var(--on-surface);">
+                ${escapeHtml(rec.opmerkingen || `Geen algemene opmerkingen toegevoegd.`)}
+              </p>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // PHOTO LIGHTBOX (Spatial Contiguity: photo + project + toelichting)
+    // =========================================================================
+    function openDraftPhotoLightbox(bijzId, photoId) {
+      const idx = appState.draft.bijzonderheden.findIndex(function (b) { return b.id === bijzId; });
+      if (idx === -1) return;
+      const bijz = appState.draft.bijzonderheden[idx];
+      const photo = bijz.photos.find(function (p) { return p.id === photoId; });
+      if (!photo) return;
+      showLightbox(
+        photo,
+        (appState.draft.projectnummer || ``).trim() || `(Nog geen projectnr.)`,
+        idx + 1,
+        bijz
+      );
+    }
+
+    function openRecordPhotoLightbox(recId, bijzId, photoId) {
+      const rec = appState.records.find(function (r) { return r.id === recId; });
+      if (!rec) return;
+      const idx = rec.bijzonderheden.findIndex(function (b) { return b.id === bijzId; });
+      if (idx === -1) return;
+      const bijz = rec.bijzonderheden[idx];
+      const photo = bijz.photos.find(function (p) { return p.id === photoId; });
+      if (!photo) return;
+      showLightbox(photo, rec.projectnummer, idx + 1, bijz);
+    }
+
+    function showLightbox(photo, projectnummer, bijzNr, bijz) {
+      const lb = document.getElementById(`photo-lightbox`);
+      const media = document.getElementById(`lightbox-media`);
+      const coupling = document.getElementById(`lightbox-coupling`);
+      const title = document.getElementById(`lightbox-title`);
+      const details = document.getElementById(`lightbox-details`);
+      if (!lb || !media || !coupling || !title || !details) return;
+
+      media.innerHTML = renderPhotoVisual(photo, true);
+      coupling.textContent = `${projectnummer} · Bijzonderheid #${bijzNr}`;
+      title.textContent = photo.name;
+
+      details.innerHTML = `
+        <div>
+          <span class="label-mono">Bestandsinfo</span>
+          <p style="margin: 2px 0 0 0; font-size: 0.875rem;">${escapeHtml(photo.sizeLabel)} · ${escapeHtml(photo.timestamp)}</p>
+        </div>
+        <div>
+          <span class="label-mono">Gebruikte meetcode</span>
+          <p style="margin: 2px 0 0 0;"><span class="tag tag--mono">${escapeHtml(bijz.meetcode || `Niet opgegeven`)}</span></p>
+        </div>
+        <div>
+          <span class="label-mono">Omschrijving</span>
+          <p style="margin: 2px 0 0 0; font-size: 0.9375rem;">${escapeHtml(bijz.omschrijving || `—`)}</p>
+        </div>
+        <div>
+          <span class="label-mono">Toelichting voor tekenaar</span>
+          <p style="margin: 2px 0 0 0; font-size: 0.9375rem;">${escapeHtml(bijz.toelichting || `Geen aanvullende toelichting.`)}</p>
+        </div>
+      `;
+
+      lb.classList.add(`is-open`);
+    }
+
+    function closeLightbox() {
+      const lb = document.getElementById(`photo-lightbox`);
+      if (lb) lb.classList.remove(`is-open`);
+    }
+
+    function handleLightboxBackdropClick(e) {
+      if (e.target && e.target.id === `photo-lightbox`) {
+        closeLightbox();
+      }
+    }
+
+    // =========================================================================
+    // CSV EXPORT & INLINE TWO-STEP RESET
+    // =========================================================================
+    function exportOfficeCsv() {
+      const rows = getFilteredRecords();
+      const header = [
+        `ID`, `Projectnummer`, `Datum`, `Tijd`, `Landmeter`, `Locatie`, `Apparatuur`,
+        `Q1_Objecten`, `Q2_Codes`, `Q3_Controlepunten`, `Q4_Overzichtsfotos`, `Q5_Bijzonderheid`, `Q6_BijzFotos`,
+        `Aantal_Bijzonderheden`, `Aantal_Fotos`, `Bijzonderheden_Toelichting`, `Opmerkingen`, `Status_Kantoor`
+      ];
+
+      function csvCell(val) {
+        const s = String(val === null || val === undefined ? `` : val).replace(/"/g, `""`);
+        return `"${s}"`;
+      }
+
+      const lines = [header.map(csvCell).join(`;`)];
+      rows.forEach(function (r) {
+        const c = r.checklist || {};
+        const bijzText = (r.bijzonderheden || []).map(function (b, i) {
+          return `#${i + 1} [${b.meetcode}] ${b.omschrijving} — ${b.toelichting}`;
+        }).join(` | `);
+
+        lines.push([
+          r.id,
+          r.projectnummer,
+          r.datum,
+          r.tijd || ``,
+          r.landmeter,
+          r.locatie,
+          r.apparatuur.join(`, `),
+          c.q1 ? c.q1.answer : ``,
+          c.q2 ? c.q2.answer : ``,
+          c.q3 ? c.q3.answer : ``,
+          c.q4 ? c.q4.answer : ``,
+          c.q5 ? c.q5.answer : ``,
+          c.q6 ? c.q6.answer : ``,
+          r.bijzonderheden.length,
+          countRecordPhotos(r),
+          bijzText,
+          r.opmerkingen,
+          r.officeStatus
+        ].map(csvCell).join(`;`));
+      });
+
+      const csvContent = lines.join(`\n`);
+      const filename = `MeetBV_veldcontroles_${getTodayIso()}.csv`;
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: csvContent,
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename: filename
+        });
+      } else {
+        const blob = new Blob([csvContent], { type: `text/csv;charset=utf-8;` });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement(`a`);
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    function resetDemoState(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Klik nogmaals voor reset`;
+        setTimeout(function () {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Herstel demo`;
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Herstel demo`;
+
+      sessionPhotoUrls.forEach(function (url) { URL.revokeObjectURL(url); });
+      sessionPhotoUrls.clear();
+
+      appState.records = buildInitialDemoRecords();
+      appState.draft = createEmptyDraft();
+      appState.selectedRecordId = `REG-DEMO-1`;
+      clearOfficeFilters();
+      syncFormFromDraft();
+      updateHeaderCounters();
+      renderOfficeView();
+      persistStateNow();
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    async function initApp() {
+      document.addEventListener(`keydown`, function (e) {
+        if (e.key === `Escape`) closeLightbox();
+      });
+
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (Array.isArray(saved.records) && saved.records.length > 0) {
+              appState.records = saved.records;
+            }
+            if (saved.draft && typeof saved.draft === `object`) {
+              appState.draft = Object.assign(createEmptyDraft(), saved.draft);
+            }
+            if (saved.activeMode === `field` || saved.activeMode === `office`) {
+              appState.activeMode = saved.activeMode;
+            }
+            if (typeof saved.protoExpanded === `boolean`) {
+              appState.protoExpanded = saved.protoExpanded;
+            }
+            if (saved.selectedRecordId) {
+              appState.selectedRecordId = saved.selectedRecordId;
+            }
+            if (saved.officeFilters && typeof saved.officeFilters === `object`) {
+              appState.officeFilters = Object.assign(appState.officeFilters, saved.officeFilters);
+            }
+          }
+        }
+      } catch (err) {
+        // Fallback safely to default state
+      }
+
+      // Restore filter input values
+      const elSearch = document.getElementById(`filter-search`);
+      const elDate = document.getElementById(`filter-date`);
+      const elAtt = document.getElementById(`filter-attention`);
+      if (elSearch) elSearch.value = appState.officeFilters.search || ``;
+      if (elDate) elDate.value = appState.officeFilters.date || ``;
+      if (elAtt) elAtt.value = appState.officeFilters.attention || `all`;
+
+      const protoStrip = document.getElementById(`proto-strip`);
+      if (protoStrip) {
+        protoStrip.classList.toggle(`is-hidden`, !appState.protoExpanded);
+      }
+
+      syncFormFromDraft();
+      updateHeaderCounters();
+      renderOfficeView();
+      switchMode(appState.activeMode);
+      refreshIcons();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
